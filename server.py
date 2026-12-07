@@ -45,6 +45,7 @@ class EscalationRequest(BaseModel):
     summary: str
 
 def log_event(event_type: str, payload: dict):
+    LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
     events = json.loads(LOG_FILE.read_text()) if LOG_FILE.exists() else []
     events.append({
         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
@@ -53,9 +54,17 @@ def log_event(event_type: str, payload: dict):
     })
     LOG_FILE.write_text(json.dumps(events, indent=2))
 
+def normalize_order_id(raw_id: str) -> str:
+    cleaned = raw_id.strip().upper().replace(" ", "")
+    if cleaned.isdigit():
+        return f"ORD-{cleaned}"
+    if cleaned.startswith("ORD") and not cleaned.startswith("ORD-"):
+        return f"ORD-{cleaned[3:]}"
+    return cleaned
+
 @app.post("/check-order")
 def check_order(req: OrderLookupRequest):
-    clean_id = req.order_id.strip().upper()
+    clean_id = normalize_order_id(req.order_id)
     order = ORDERS.get(clean_id)
     result = order if order else {"error": f"Order {clean_id} not found in system."}
     log_event("TOOL_CALL: check_order_status", {"order_id": clean_id, "result": result})
