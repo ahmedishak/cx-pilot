@@ -87,3 +87,10 @@ def escalate_to_human(req: EscalationRequest):
         "ticket_id": f"INC-{datetime.now().strftime('%H%M%S')}",
         "message": "Handover payload queued for human agent screen-pop."
     }
+
+@app.get("/events")
+def get_events():
+    if not LOG_FILE.exists():
+        return []
+    return json.loads(LOG_FILE.read_text())
+    }
