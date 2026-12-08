@@ -4,3 +4,4 @@ streamlit
 pydantic
 requests
 httpx
+pandas
