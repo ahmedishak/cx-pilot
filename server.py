@@ -93,4 +93,3 @@ def get_events():
     if not LOG_FILE.exists():
         return []
     return json.loads(LOG_FILE.read_text())
-    }
